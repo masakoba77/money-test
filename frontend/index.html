@@ -10,7 +10,7 @@
     <div class="container">
         <header>
             <h1>📈 Stock Trading Simulator</h1>
-            <p>Moving Average Crossover Strategy (20-day × 50-day MA)</p>
+            <p>Multiple Strategy Backtesting Engine</p>
         </header>
 
         <main>
@@ -28,12 +28,27 @@
                     <label for="commission_rate">Commission Rate (%):</label>
                     <input type="number" id="commission_rate" value="0.1" min="0" max="10" step="0.01">
                 </div>
+                <div class="form-group">
+                    <label for="strategy">Strategy:</label>
+                    <select id="strategy">
+                        <option value="ma">📊 Moving Average Crossover (20/50)</option>
+                        <option value="rsi">📈 RSI Strategy</option>
+                        <option value="macd">📉 MACD Strategy</option>
+                        <option value="bollinger">🎯 Bollinger Bands</option>
+                    </select>
+                </div>
+                <div id="strategy-params" class="form-group"></div>
                 <button id="simulate-btn" class="btn-primary">Run Simulation</button>
                 <div id="loading" class="loading hidden">Running simulation...</div>
             </section>
 
             <section class="results-section" id="results" style="display: none;">
                 <h2>Results</h2>
+
+                <div class="strategy-info">
+                    <p><strong>Strategy:</strong> <span id="result-strategy">-</span></p>
+                    <p id="strategy-details"></p>
+                </div>
 
                 <div class="stats-grid">
                     <div class="stat-card">

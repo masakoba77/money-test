@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Dict, Any
 from src.simulator import Simulator
 
 app = FastAPI()
@@ -20,6 +20,8 @@ class SimulationRequest(BaseModel):
     initial_cash: int = 100000
     commission_rate: float = 0.001
     use_demo: bool = True
+    strategy: str = "ma"
+    strategy_params: Dict[str, Any] = {}
 
 class SimulationResponse(BaseModel):
     symbol: str
@@ -30,6 +32,8 @@ class SimulationResponse(BaseModel):
     max_drawdown: float
     win_rate: float
     total_trades: int
+    strategy: str
+    strategy_params: dict
     equity_records: list
     trade_records: list
 
@@ -43,8 +47,24 @@ def default_config():
         "symbol": "AAPL",
         "initial_cash": 100000,
         "commission_rate": 0.001,
-        "sma_short": 20,
-        "sma_long": 50
+        "strategies": {
+            "ma": {
+                "name": "Moving Average Crossover",
+                "params": {"short_window": 20, "long_window": 50}
+            },
+            "rsi": {
+                "name": "RSI Strategy",
+                "params": {"period": 14, "overbought": 70, "oversold": 30}
+            },
+            "macd": {
+                "name": "MACD Strategy",
+                "params": {"fast": 12, "slow": 26, "signal": 9}
+            },
+            "bollinger": {
+                "name": "Bollinger Bands Strategy",
+                "params": {"period": 20, "std_dev": 2}
+            }
+        }
     }
 
 @app.post("/api/simulate")
@@ -53,7 +73,9 @@ def simulate(request: SimulationRequest):
         simulator = Simulator(
             symbol=request.symbol,
             initial_cash=request.initial_cash,
-            commission_rate=request.commission_rate
+            commission_rate=request.commission_rate,
+            strategy=request.strategy,
+            **request.strategy_params
         )
 
         success = simulator.run(use_demo=request.use_demo)

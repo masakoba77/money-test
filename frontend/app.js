@@ -1,15 +1,70 @@
 let chart = null;
+let strategyConfigs = {};
 
 document.getElementById('simulate-btn').addEventListener('click', runSimulation);
+document.getElementById('strategy').addEventListener('change', updateStrategyParams);
+
+async function loadStrategyConfigs() {
+    try {
+        const response = await fetch('/api/default-config');
+        const config = await response.json();
+        strategyConfigs = config.strategies || {};
+        updateStrategyParams();
+    } catch (error) {
+        console.error('Failed to load strategy configs:', error);
+    }
+}
+
+function updateStrategyParams() {
+    const strategy = document.getElementById('strategy').value;
+    const paramsDiv = document.getElementById('strategy-params');
+    paramsDiv.innerHTML = '';
+
+    if (!strategyConfigs[strategy]) return;
+
+    const config = strategyConfigs[strategy];
+    const params = config.params || {};
+
+    for (const [key, value] of Object.entries(params)) {
+        const group = document.createElement('div');
+        group.className = 'form-group-inline';
+
+        const label = document.createElement('label');
+        label.htmlFor = `param-${key}`;
+        label.textContent = key + ':';
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.id = `param-${key}`;
+        input.value = value;
+        input.step = 1;
+
+        group.appendChild(label);
+        group.appendChild(input);
+        paramsDiv.appendChild(group);
+    }
+}
 
 async function runSimulation() {
     const symbol = document.getElementById('symbol').value.toUpperCase();
     const initial_cash = parseInt(document.getElementById('initial_cash').value);
     const commission_rate = parseFloat(document.getElementById('commission_rate').value) / 100;
+    const strategy = document.getElementById('strategy').value;
 
     if (!symbol || initial_cash <= 0) {
         showError('Please enter valid values');
         return;
+    }
+
+    const strategy_params = {};
+    if (strategyConfigs[strategy]) {
+        const params = strategyConfigs[strategy].params || {};
+        for (const key of Object.keys(params)) {
+            const input = document.getElementById(`param-${key}`);
+            if (input) {
+                strategy_params[key] = parseFloat(input.value) || params[key];
+            }
+        }
     }
 
     showLoading(true);
@@ -26,7 +81,9 @@ async function runSimulation() {
                 symbol: symbol,
                 initial_cash: initial_cash,
                 commission_rate: commission_rate,
-                use_demo: true
+                use_demo: true,
+                strategy: strategy,
+                strategy_params: strategy_params
             })
         });
 
@@ -45,6 +102,24 @@ async function runSimulation() {
 }
 
 function displayResults(results) {
+    const strategyNames = {
+        'ma': '📊 Moving Average Crossover',
+        'rsi': '📈 RSI Strategy',
+        'macd': '📉 MACD Strategy',
+        'bollinger': '🎯 Bollinger Bands'
+    };
+
+    document.getElementById('result-strategy').textContent =
+        strategyNames[results.strategy] || results.strategy;
+
+    let detailsText = '';
+    if (results.strategy_params && Object.keys(results.strategy_params).length > 0) {
+        detailsText = Object.entries(results.strategy_params)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(' | ');
+    }
+    document.getElementById('strategy-details').textContent = detailsText;
+
     document.getElementById('final_equity').textContent = `$${results.final_equity.toLocaleString()}`;
     document.getElementById('total_return').textContent = `${results.total_return}%`;
     document.getElementById('sharpe_ratio').textContent = results.sharpe_ratio;
@@ -159,6 +234,7 @@ window.addEventListener('load', async () => {
         if (!response.ok) {
             showError('Failed to connect to API');
         }
+        loadStrategyConfigs();
     } catch (error) {
         showError('Failed to connect to API: ' + error.message);
     }

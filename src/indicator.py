@@ -26,6 +26,23 @@ def calculate_rsi(prices, period=14):
     rsi = 100 - (100 / (1 + rs))
     return rsi.values
 
+def calculate_macd(prices, fast=12, slow=26, signal=9):
+    series = pd.Series(prices)
+    ema_fast = series.ewm(span=fast).mean()
+    ema_slow = series.ewm(span=slow).mean()
+    macd = ema_fast - ema_slow
+    macd_signal = macd.ewm(span=signal).mean()
+    macd_hist = macd - macd_signal
+    return macd.values, macd_signal.values, macd_hist.values
+
+def calculate_bollinger_bands(prices, period=20, std_dev=2):
+    series = pd.Series(prices)
+    sma = series.rolling(window=period).mean()
+    std = series.rolling(window=period).std()
+    upper_band = sma + (std * std_dev)
+    lower_band = sma - (std * std_dev)
+    return upper_band.values, sma.values, lower_band.values
+
 def add_indicators(df):
     if df is None or len(df) == 0:
         return df
@@ -34,6 +51,17 @@ def add_indicators(df):
     df['sma20'] = calculate_sma(prices, 20)
     df['sma50'] = calculate_sma(prices, 50)
     df['rsi'] = calculate_rsi(prices, 14)
+
+    macd, macd_signal, macd_hist = calculate_macd(prices)
+    df['macd'] = macd
+    df['macd_signal'] = macd_signal
+    df['macd_hist'] = macd_hist
+
+    upper_band, bb_sma, lower_band = calculate_bollinger_bands(prices)
+    df['bb_upper'] = upper_band
+    df['bb_middle'] = bb_sma
+    df['bb_lower'] = lower_band
+
     return df
 
 def get_crossover_signal(sma20, sma50, prev_sma20, prev_sma50):
