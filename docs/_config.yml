@@ -1,0 +1,21 @@
+title: Stock Trading Simulator
+description: Multiple Strategy Backtesting Engine with FastAPI
+author: Claude Haiku 4.5
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-seo-tag
+
+# GitHub Pages settings
+url: "https://masakoba77.github.io/money-test"
+baseurl: "/money-test"
+
+# Settings
+show_downloads: true
+google_analytics: false
+
+# Social
+social:
+  github: masakoba77
+
+# Collections
+collections: {}

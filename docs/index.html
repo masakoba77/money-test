@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Trading Simulator - Multiple Strategy Backtesting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+            padding: 40px 0;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .strategies {
+            margin: 40px 0;
+        }
+
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .strategy-item {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .strategy-item h4 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .strategy-item p {
+            color: #0d47a1;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .cta-section {
+            text-align: center;
+            margin: 50px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            margin: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: none;
+            font-size: 1em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .performance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+        }
+
+        .performance-table th,
+        .performance-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .performance-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .performance-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .best {
+            background: #c8e6c9 !important;
+            font-weight: 600;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-item {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        footer a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📈 Stock Trading Simulator</h1>
+            <p>Multiple Strategy Backtesting Engine with FastAPI</p>
+        </header>
+
+        <div class="main-content">
+            <h2>Welcome to Stock Trading Simulator</h2>
+            <p>A powerful Python-based backtesting engine for testing automated stock trading strategies. Test multiple strategies, compare performance, and optimize your trading approach.</p>
+
+            <section class="features">
+                <div class="feature-card">
+                    <h3>🎯 4 Strategies</h3>
+                    <p>Moving Average, RSI, MACD, and Bollinger Bands strategies included.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Real Metrics</h3>
+                    <p>Sharpe Ratio, Maximum Drawdown, Win Rate, and Total Return calculations.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>⚡ Fast API</h3>
+                    <p>REST API for easy integration and automation.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🖥️ Web UI</h3>
+                    <p>Interactive dashboard with Chart.js visualization.</p>
+                </div>
+            </section>
+
+            <h2 style="margin-top: 40px;">Trading Strategies</h2>
+            <div class="strategy-grid">
+                <div class="strategy-item">
+                    <h4>📊 Moving Average</h4>
+                    <p>Golden Cross (20/50 MA crossover) for trend-following trades.</p>
+                </div>
+                <div class="strategy-item">
+                    <h4>📈 RSI Strategy</h4>
+                    <p>Relative Strength Index for overbought/oversold signals.</p>
+                </div>
+                <div class="strategy-item">
+                    <h4>📉 MACD</h4>
+                    <p>Moving Average Convergence Divergence for momentum detection.</p>
+                </div>
+                <div class="strategy-item">
+                    <h4>🎯 Bollinger Bands</h4>
+                    <p>Volatility-based trading signals for mean reversion strategies.</p>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 40px;">Performance Comparison (Demo Data)</h2>
+            <table class="performance-table">
+                <thead>
+                    <tr>
+                        <th>Strategy</th>
+                        <th>Total Return</th>
+                        <th>Sharpe Ratio</th>
+                        <th>Max Drawdown</th>
+                        <th>Win Rate</th>
+                        <th>Trades</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Moving Average (20/50)</td>
+                        <td>-3.88%</td>
+                        <td>-0.17</td>
+                        <td>-20.55%</td>
+                        <td>66.67%</td>
+                        <td>3</td>
+                    </tr>
+                    <tr>
+                        <td>RSI Strategy</td>
+                        <td>-34.30%</td>
+                        <td>-1.34</td>
+                        <td>-44.48%</td>
+                        <td>50.00%</td>
+                        <td>2</td>
+                    </tr>
+                    <tr class="best">
+                        <td>🏆 MACD Strategy</td>
+                        <td>55.22%</td>
+                        <td>2.10</td>
+                        <td>-12.63%</td>
+                        <td>100.00%</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>Bollinger Bands</td>
+                        <td>-3.95%</td>
+                        <td>-0.17</td>
+                        <td>-12.70%</td>
+                        <td>100.00%</td>
+                        <td>2</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 style="margin-top: 40px;">Tech Stack</h2>
+            <div class="tech-stack">
+                <div class="tech-item">Python 3.11+</div>
+                <div class="tech-item">FastAPI</div>
+                <div class="tech-item">pandas/numpy</div>
+                <div class="tech-item">Chart.js</div>
+                <div class="tech-item">Docker</div>
+                <div class="tech-item">GitHub Actions</div>
+            </div>
+
+            <div class="cta-section">
+                <h2>Get Started</h2>
+                <p style="margin: 20px 0; color: #666;">Clone the repository and run the simulator locally or deploy to your cloud platform.</p>
+                <a href="https://github.com/masakoba77/money-test" class="btn btn-primary">📂 View on GitHub</a>
+                <a href="https://github.com/masakoba77/money-test#installation" class="btn btn-secondary">📖 Documentation</a>
+            </div>
+
+            <h2 style="margin-top: 40px; border-top: 2px solid #eee; padding-top: 20px;">Key Features</h2>
+            <ul style="margin-left: 20px; line-height: 2;">
+                <li>✅ Backtesting engine with realistic commission (0.1%)</li>
+                <li>✅ Multiple strategy support with dynamic parameters</li>
+                <li>✅ Performance metrics: Sharpe Ratio, Max Drawdown, Win Rate</li>
+                <li>✅ REST API for automation and integration</li>
+                <li>✅ Interactive web dashboard with real-time visualization</li>
+                <li>✅ Docker containerization for easy deployment</li>
+                <li>✅ GitHub Actions CI/CD pipeline</li>
+                <li>✅ Mobile-friendly responsive design</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>Stock Trading Simulator © 2026 | <a href="https://github.com/masakoba77/money-test">GitHub Repository</a> | Built with FastAPI + React</p>
+            <p style="margin-top: 10px; opacity: 0.8; font-size: 0.9em;">Disclaimer: This is an educational tool. Past performance does not guarantee future results. Use at your own risk.</p>
+        </footer>
+    </div>
+</body>
+</html>
