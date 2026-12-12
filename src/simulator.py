@@ -1,14 +1,17 @@
 import pandas as pd
 from src.portfolio import Portfolio
-from src.indicator import add_indicators, assign_signals
-from src.strategy import MAStrategy
+from src.indicator import add_indicators
+from src.strategy import get_strategy
 from src.data_fetcher import fetch_data, generate_demo_data
 
 class Simulator:
-    def __init__(self, symbol, initial_cash=100000, commission_rate=0.001):
+    def __init__(self, symbol, initial_cash=100000, commission_rate=0.001, strategy='ma', **strategy_params):
         self.symbol = symbol
         self.initial_cash = initial_cash
         self.commission_rate = commission_rate
+        self.strategy_name = strategy
+        self.strategy_params = strategy_params
+        self.strategy = get_strategy(strategy, **strategy_params)
         self.portfolio = None
         self.data = None
         self.results = None
@@ -23,24 +26,24 @@ class Simulator:
             return False
 
         self.data = add_indicators(self.data)
-        self.data = assign_signals(self.data)
+        self.data = self.strategy.generate_signals(self.data)
 
         self.portfolio = Portfolio(self.initial_cash, self.commission_rate)
 
         for idx, row in self.data.iterrows():
             date = row['date']
             close_price = row['close']
-            signal = row.get('signal', 'HOLD')
+            position = row.get('position', 0)
 
             current_prices = {self.symbol: close_price}
 
-            if signal == 'GOLDEN_CROSS':
+            if position == 1:
                 if self.symbol not in self.portfolio.positions:
                     shares_to_buy = int(self.portfolio.cash / (close_price * 1.001) * 0.95)
                     if shares_to_buy > 0:
                         self.portfolio.buy(date, self.symbol, shares_to_buy, close_price)
 
-            elif signal == 'DEATH_CROSS':
+            elif position == -1:
                 if self.symbol in self.portfolio.positions:
                     shares_to_sell = self.portfolio.positions[self.symbol]['shares']
                     self.portfolio.sell(date, self.symbol, shares_to_sell, close_price)
@@ -84,6 +87,8 @@ class Simulator:
             'max_drawdown': round(stats['max_drawdown'] * 100, 2),
             'win_rate': round(stats['win_rate'] * 100, 2),
             'total_trades': stats['total_trades'],
+            'strategy': self.strategy_name,
+            'strategy_params': self.strategy_params,
             'equity_records': equity_records,
             'trade_records': trade_records
         }
